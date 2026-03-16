@@ -1,0 +1,22 @@
+#!/bin/bash
+
+LOG_FILE="/var/log/error.log"
+SOURCE_DIR="/var/log"
+TIME_STAMP="$(date '+%Y.%m.%d-%H.%M.%S')"
+
+
+for file in "$SOURCE_DIR"/*; do
+
+	[[ -f "$file" ]] || continue
+#or [[ -f "$file" ]] && continue
+	if grep -q -E "FATAL|ERROR" "$file"; then
+		base_name="$(basename "$file")"
+		new_name="$SOURCE_DIR/${base_name}_${TIME_STAMP}"
+
+		mv "$file" "$new_name"
+		echo "$TIME_STAMP- $file moved to ${new_name}" | tee -a "$LOG_FILE"
+	fi
+done
+
+
+

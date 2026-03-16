@@ -1,0 +1,66 @@
+#!/bin/bash
+
+###############################################################################
+#TASK: System Resource Alert & Logging Tool
+#
+#DESCRIPTION
+#Monitor System Performance
+#Alert if:
+# -Cpu > 70%
+# -Memory free < 20%
+# -Disk Usage  >80%
+#
+# Logg:
+# temp/sys_alerts.log
+#
+# Cron  Compatible  = Yes (Run every 5- 10 minutes)
+###############################################################################
+
+LOG_FILE="/tmp/sys_alerts"
+TIMESTAMP=$(date '+%Y.%m.%d-%H:%M:%S')
+
+
+CPU_USAGE="$(top -bn1 | awk -F',' '/Cpu\(s\)/ {print int(100-$4)}')"
+#CPU_USAGE="$(top -bn1 | grep "Cpu(s)" | awk -F"," '{print $4}'| cut -d" " -f1)
+#CPU_USAGE="$(top -bn1 | grep "Cpu(s)" | awk -F"," '{print $4}' | awk '{print int($1)'}"
+MEMORY_FREE="$(free | awk '/Mem:/ {printf("%.0f", $4/$2 * 100)}')"
+MEMORY_FREE="$(free | awk '/Mem:/ {print int($4/$2 * 100)}')"
+DISK_USAGE="$(df | awk 'NR==2 {gsub("%","",$5); print $5}')"
+#DISK_USAGE="$( df | awk 'NR == 2 { print $5} | sed 's/%//')"
+
+if [ "$CPU_USAGE" -gt 10 ]; then
+	echo "$TIMESTAMP - HIGH CPU USAGE - $CPU_USAGE%" >> $LOG_FILE
+fi
+
+if  [ "$MEM_FREE" -lt 90 ]; then
+	echo "$TIMESTAMP - LOW MEMORY - $MEM_FREE%" >> $LOG_FILE
+fi
+
+if [ $DISK_USAGE -gt 20 ]; then
+	echo "$TIMESTAMP - HIGH DISK USAGE -$DISK_USAGE%" >> $LOG_FILE
+fi
+
+#USING LOG 
+##!/bin/bash
+
+LOG_FILE="/var/log/sys_alert.log"
+
+log(){
+    echo "$(date '+%Y.%m.%d-%H.%M.%S') - $1" >> "$LOG_FILE"
+}
+
+CPU_USAGE=$(top -bn1 | awk '/Cpu\(s\)/ {print int(100 - $8)}')
+MEMORY_FREE=$(free | awk '/Mem:/ {print int($4/$2 *100)}')
+DISK_USAGE=$(df / | awk 'NR==2 {gsub("%","",$5); print $5}')
+
+if [[ "$CPU_USAGE" -gt 70 ]]; then
+    log "HIGH CPU USAGE: $CPU_USAGE%"
+fi
+
+if [[ "$MEMORY_FREE" -lt 20 ]]; then
+    log "LOW MEMORY: $MEMORY_FREE% FREE"
+fi
+
+if [[ "$DISK_USAGE" -gt 80 ]]; then
+    log "HIGH DISK USAGE: $DISK_USAGE%"
+fi

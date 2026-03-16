@@ -1,0 +1,26 @@
+#!/bin/bash
+
+SERVER_FILE="servers.txt"
+LOG_FILE="/var/service.log"
+TIME_STAMP=$(date '+%Y.%m.%d - %H.%M.%S')
+
+while read -r server; do
+	[[ -z "$server" ]] && continue
+	if ! ping -c 1 -W 2 "$server" &>/dev/null; then
+		echo "$TIME_STAMP - $server is not reachable" >> "$LOG_FILE"
+	else
+		for port in 80  443; do
+			if ! nc -z "$server" "$port" &>/dev/null; then
+			# or if ! nc -z -w 2 "$server" "$port" &>/dev/null; then
+				echo "$TIME_STAMP - $server $port is not open" >> "$LOG_FILE"
+			
+			fi
+		done
+	fi
+done < "$SERVER_FILE"
+				
+
+
+
+
+

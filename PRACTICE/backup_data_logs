@@ -1,0 +1,33 @@
+#!/bin/bash
+
+SOURCE_DEST="/var/www/html"
+BACKUP_DEST="/backup"
+TIME_STAMP="$(date '+%Y.%m.%d-%H:%M:%S')"
+BACKUP_FILE="$BACKUP_DEST/backup_${TIME_STAMP}.tar.gz"
+LOG_FILE="/var/log/backup.log"
+
+mkdir -p "$BACKUP_DEST"
+if [[ -d "$SOURCE_DEST" ]]; then 
+
+	if tar -cvzf "$BACKUP_FILE" "$SOURCE_DEST";then
+		echo "$TIME_STAMP - BACKUP OF $BACKUP_FILE SUCCESSFUL" >> "$LOG_FILE"
+	else
+		echo "$TIME_STAMP - BACKUP UNSUCCESSFUL" >> "$LOG_FILE"
+	fi
+fi
+
+0 2 * * * /path/to/backup_script.sh
+
+#!/bin/bash
+
+#SOURCE="/var/www/html"
+#DEST="/backup"
+#LOG="/var/log/backup.log"
+#TIME=$(date '+%Y.%m.%d-%H:%M:%S')
+#FILE="$DEST/backup_$TIME.tar.gz"
+
+#mkdir -p "$DEST"
+
+#[[ -d "$SOURCE" ]] && tar -czf "$FILE" "$SOURCE" \
+#    && echo "$TIME - BACKUP SUCCESSFUL: $FILE" >> "$LOG" \
+#    || echo "$TIME - BACKUP FAILED" >> "$LOG"
